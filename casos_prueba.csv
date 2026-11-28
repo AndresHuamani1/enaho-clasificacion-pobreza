@@ -1,0 +1,4 @@
+miembros_hogar,perceptores_ingreso,habitaciones,edad_jefe,area,region,sexo_jefe,educacion_jefe,material_paredes,material_piso,agua,desague,combustible_cocina,electricidad,internet,Prediccion,Prob_0,Prob_1
+4,2,4,45,Urbano,Lima Metropolitana,Hombre,Superior universitaria,Ladrillo o cemento,Parquet / losetas / vinílico,Red pública dentro de la vivienda,Red pública dentro de la vivienda,Gas o electricidad,Sí,Sí,0,0.874,0.126
+6,1,2,38,Rural,Sierra Norte,Hombre,Primaria,Adobe o tapia,Tierra,Pozo / manantial / río,Sin servicio (río / campo abierto),Leña / carbón / otro,Sí,No,1,0.0286,0.9714
+5,2,3,50,Urbano,Selva,Mujer,Secundaria,Madera,Cemento,Red pública dentro de la vivienda,Pozo séptico / letrina,Gas o electricidad,Sí,Sí,1,0.3022,0.6978

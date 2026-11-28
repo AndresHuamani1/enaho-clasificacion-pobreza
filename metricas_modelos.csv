@@ -1,0 +1,5 @@
+Modelo,Conjunto,Accuracy,Precision,Recall,F1,AUC
+Random Forest,Train,0.7753,0.4665,0.8618,0.6053,0.8955
+Random Forest,Test,0.7299,0.4045,0.7445,0.5242,0.82
+Gradient Boosting,Train,0.7444,0.4264,0.8063,0.5578,0.8517
+Gradient Boosting,Test,0.735,0.4132,0.7758,0.5392,0.8343
