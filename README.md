@@ -2,7 +2,7 @@
 
 Proyecto 2 (Clasificación) del curso **Machine Learning en producción - Despliegue web** (ENEI - INEI).
 
-**App web:** _(enlace de Streamlit Cloud)_
+**App web:** https://enaho-pobreza-hogar.streamlit.app
 
 ## Contexto
 La pobreza monetaria se mide con el gasto del hogar, que es costoso de levantar. Los programas sociales necesitan
