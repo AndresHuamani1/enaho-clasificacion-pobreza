@@ -14,7 +14,7 @@ import pandas as pd
 import streamlit as st
 
 CARPETA = Path(__file__).parent
-AUTORES = "Integrantes del grupo"          # <-- Colocar aquí los nombres del grupo
+AUTORES = "ANDRES WAGNER HUAMANI BLAS"
 
 st.set_page_config(page_title="Pobreza del hogar - ENAHO 2024", page_icon="🏠", layout="wide")
 
@@ -67,7 +67,7 @@ st.markdown(
     "Estima si un hogar es **pobre (1)** o **no pobre (0)** a partir de características "
     "observables de la vivienda, los servicios y el hogar. Completa la **barra lateral** y "
     "presiona **Predecir**.")
-st.caption(f"Autores: {AUTORES} · Curso Machine Learning en Producción - Despliegue web (ENEI)")
+st.caption(f"Autor: {AUTORES} · Curso Machine Learning en Producción - Despliegue web (ENEI)")
 
 # 05 ----------------------------- Formulario en la barra lateral ----------------------------
 with st.sidebar.form("formulario"):
