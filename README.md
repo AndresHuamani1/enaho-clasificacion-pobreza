@@ -3,6 +3,7 @@
 Proyecto 2 (Clasificación) del curso **Machine Learning en producción - Despliegue web** (ENEI - INEI).
 
 **Autor:** ANDRES WAGNER HUAMANI BLAS  
+**Docente:** Mg. Orlando Advíncula Zeballos  
 **App web:** https://enaho-pobreza-hogar.streamlit.app
 
 ## Contexto
