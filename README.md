@@ -1,49 +1,74 @@
-# 🏠 Predicción de pobreza monetaria del hogar — ENAHO 2024 (INEI)
+# 🏠 Household monetary poverty prediction — ENAHO 2024 (Peru, INEI)
 
-Proyecto 2 (Clasificación) del curso **Machine Learning en producción - Despliegue web** (ENEI - INEI).
+Classification project from the course **Machine Learning in Production – Web Deployment** (ENEI – INEI, Peru).
 
-**Autor:** ANDRES WAGNER HUAMANI BLAS  
-**Docente:** Mg. Orlando Advíncula Zeballos  
-**App web:** https://enaho-pobreza-hogar.streamlit.app
+**Author:** Andres Wagner Huamani Blas
+**Instructor:** Mg. Orlando Advíncula Zeballos
+**Live app:** https://enaho-pobreza-hogar.streamlit.app
 
-## Contexto
-La pobreza monetaria se mide con el gasto del hogar, que es costoso de levantar. Los programas sociales necesitan
-identificar hogares pobres con **características observables** (vivienda, servicios, composición del hogar y educación
-del jefe). Con la **ENAHO 2024** (Sumaria, módulo 01 y módulo 05) se predice si un hogar es pobre.
+🇪🇸 Versión en español: [README.es.md](README.es.md)
 
-- **Target (dicotómico):** `pobre` = 1 si POBREZA ∈ {pobre extremo, pobre no extremo}; 0 si no pobre (≈ 20 % pobres)
-- **Numéricas:** `miembros_hogar`, `perceptores_ingreso`, `habitaciones`, `edad_jefe`
-- **Categóricas:** `area`, `region`, `sexo_jefe`, `educacion_jefe`, `material_paredes`, `material_piso`, `agua`,
-  `desague`, `combustible_cocina`, `electricidad`, `internet`
+## Context
+INEI measures monetary poverty by comparing a household's per-capita spending with the poverty line. Collecting
+detailed spending data is slow and expensive, so social programs need to identify poor households from
+**observable characteristics**: housing, services, household composition and the household head's education.
+This project uses **ENAHO 2024** (Sumaria, Module 01 and Module 05) to predict whether a household is poor.
 
-## Modelado
-Pipeline de scikit-learn: `ColumnTransformer` (StandardScaler + OneHotEncoder) + modelo, con tuning por `GridSearchCV`
-(`RepeatedStratifiedKFold` 5×2, métrica AUC). El desbalance se trata con `class_weight='balanced'` (RF) y pesos
-balanceados (GB).
+- **Target (binary):** `pobre` = 1 if the household is extremely or non-extremely poor, 0 otherwise (about 20% positive)
+- **Numeric features:** `miembros_hogar` (household size), `perceptores_ingreso` (income earners),
+  `habitaciones` (rooms), `edad_jefe` (head's age)
+- **Categorical features:** `area`, `region`, `sexo_jefe`, `educacion_jefe`, `material_paredes`, `material_piso`,
+  `agua`, `desague`, `combustible_cocina`, `electricidad`, `internet`
+- **Dataset:** 32,020 households
 
-| Modelo (Test) | Accuracy | Precision | Recall | F1 | AUC |
+## Modeling
+- scikit-learn `Pipeline`: `ColumnTransformer` (`StandardScaler` + `OneHotEncoder`) plus the model
+- Models compared: **Random Forest Classifier** and **Gradient Boosting Classifier**
+- Tuning with `GridSearchCV` using `RepeatedStratifiedKFold` (5 folds × 2 repeats), optimizing **AUC**
+- Class imbalance handled with `class_weight="balanced"` (Random Forest) and balanced `sample_weight` (Gradient Boosting)
+- Model explanation: **permutation importance** (drop in AUC) on the full pipeline
+
+| Model (test set) | Accuracy | Precision | Recall | F1 | AUC |
 |---|---|---|---|---|---|
 | **Gradient Boosting** ✅ | **0.735** | **0.413** | **0.776** | **0.539** | **0.834** |
 | Random Forest | 0.730 | 0.405 | 0.745 | 0.524 | 0.820 |
 
-Variables más importantes: miembros del hogar, educación del jefe, región y material del piso.
+Gradient Boosting was selected (`learning_rate=0.1`, `max_depth=3`, `n_estimators=200`). It has the highest test AUC
+and recall (it detects 78% of poor households), and it overfits less than Random Forest (AUC 0.852 → 0.834 from
+train to test, versus 0.896 → 0.820). The moderate precision is the cost of prioritizing recall: it is better to
+include some non-poor households than to exclude poor ones.
 
-## Archivos
-| Archivo | Descripción |
+**Most important features:** household size (by far, since poverty is measured per capita), the head's education,
+region, floor material, cooking fuel, income earners and number of rooms.
+
+## Files
+| File | Description |
 |---|---|
-| `01_entrenamiento_clasificacion.ipynb` | Exploración, pipeline, tuning, métricas, importancia y comprobación |
-| `datos_pobreza_enaho2024.csv` | Base procesada (32 020 hogares) |
-| `modelo_pobreza.joblib` | Mejor modelo (Pipeline completo) |
-| `app_streamlit.py` | Aplicación web |
-| `casos_prueba.csv` | Predicciones del notebook para comprobar la app |
-| `requirements.txt` | Librerías con versiones fijas para el despliegue |
+| `01_entrenamiento_clasificacion.ipynb` | EDA, pipeline, tuning, metrics, feature importance and deployment check |
+| `datos_pobreza_enaho2024.csv` | Processed dataset (32,020 households) |
+| `modelo_pobreza.joblib` | Best model (full pipeline, about 0.1 MB) |
+| `app_streamlit.py` | Streamlit web app |
+| `casos_prueba.csv` | Notebook predictions used to verify that the app returns the same results |
+| `metricas_modelos.csv`, `importancia_variables.csv` | Model metrics and feature importance |
+| `curva_roc.png`, `matrices_confusion.png`, `importancia_variables.png` | Charts |
+| `requirements.txt` | Pinned library versions for deployment |
 
-## Ejecutar localmente (VS Code)
-```powershell
+## Run locally
+```bash
 python -m venv .venv
-.\.venv\Scripts\activate
+# Windows: .\.venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 streamlit run app_streamlit.py
 ```
 
-Fuente: INEI – ENAHO 2024, Metodología actualizada (https://proyectos.inei.gob.pe/microdatos/).
+**Stack:** Python, pandas, NumPy, scikit-learn, joblib, Streamlit.
+
+## Ethical considerations
+- **Exclusion vs inclusion errors:** a false negative leaves a poor household **without access** to social programs;
+  a false positive spends resources on a non-poor household. That is why recall and AUC are prioritized.
+- **Support, not replacement:** the model supports targeting; final decisions need field verification and human review.
+- **Bias:** variables such as `sexo_jefe` or `region` can lead to different treatment, so errors should be audited by group.
+- **Privacy and transparency:** uses INEI's anonymized microdata, and the features used and their weights are published.
+
+## Data source
+INEI – ENAHO 2024, updated methodology: https://proyectos.inei.gob.pe/microdatos/
